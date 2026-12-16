@@ -1,0 +1,19 @@
+# Copy this file to .dev.vars for local work. In production, set these as Worker secrets:
+#   npx wrangler secret put RESEND_API_KEY
+# Every key is optional. A feature that needs a missing key simply stays off.
+
+# Comma-separated emails that get admin rights on sign-in.
+ADMIN_EMAILS=you@example.com
+
+# Resend (email). Without it, sign-in links print to the terminal in dev.
+RESEND_API_KEY=
+
+# Daily (live rooms). https://dashboard.daily.co/developers
+DAILY_API_KEY=
+DAILY_WEBHOOK_SECRET=
+
+# Bunny Stream (video hosting). Library ID goes in wrangler.jsonc vars, API key here.
+BUNNY_API_KEY=
+
+# Anthropic (replay summaries and chapters). Optional.
+ANTHROPIC_API_KEY=

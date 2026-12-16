@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "marriage-ministry-society",
+  "main": "src/index.tsx",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "society-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "VAULT", "bucket_name": "society-vault" }
+  ],
+  "triggers": { "crons": ["0 14 * * 1"] },
+  "vars": {
+    "SITE_NAME": "Marriage & Ministry Society",
+    "SITE_URL": "http://localhost:8787",
+    "DEV_MODE": "true",
+    "ADMIN_EMAILS": "",
+    "EMAIL_FROM": "The Society <hello@example.com>",
+    "BUNNY_LIBRARY_ID": "",
+    "DAILY_DOMAIN": ""
+  }
+}

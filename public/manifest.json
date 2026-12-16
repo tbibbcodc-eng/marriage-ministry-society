@@ -1,0 +1,14 @@
+{
+  "name": "Marriage & Ministry Society",
+  "short_name": "The Society",
+  "description": "Married Believers Who Build The Local Church.",
+  "start_url": "/home",
+  "display": "standalone",
+  "background_color": "#F5F2ED",
+  "theme_color": "#F5F2ED",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/seal.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

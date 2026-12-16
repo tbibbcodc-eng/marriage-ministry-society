@@ -1,0 +1,29 @@
+{
+  "name": "marriage-ministry-society",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply society-db --local",
+    "db:migrate": "wrangler d1 migrations apply society-db --remote",
+    "db:seed:local": "wrangler d1 execute society-db --local --file=./seed.sql",
+    "db:seed": "wrangler d1 execute society-db --remote --file=./seed.sql"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": "true",
+  "dependencies": {
+    "hono": "^5.0.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.173.1"
+  }
+}
