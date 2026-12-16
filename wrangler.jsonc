@@ -4,25 +4,35 @@
   "main": "src/index.tsx",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // Static files are bundled into the Worker (see src/static.ts) rather than uploaded as assets.
+  "rules": [
+    { "type": "Text", "globs": ["**/public/*.css", "**/public/*.js", "**/public/*.svg", "**/public/*.webmanifest"], "fallthrough": true },
+    { "type": "Data", "globs": ["**/public/*.png"], "fallthrough": true }
+  ],
   "observability": { "enabled": true },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "society-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_ID",
+      "database_id": "983adf87-f48c-400e-8524-4a9b49861f5b",
       "migrations_dir": "migrations"
     }
   ],
-  "r2_buckets": [
-    { "binding": "VAULT", "bucket_name": "society-vault" }
-  ],
+  // Enable R2 in the Cloudflare dashboard, create the bucket, then uncomment this binding and redeploy:
+  //   npx wrangler r2 bucket create society-vault
+  // "r2_buckets": [
+  //   { "binding": "VAULT", "bucket_name": "society-vault" }
+  // ],
   "triggers": { "crons": ["0 14 * * 1"] },
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "members.marriageandministrysociety.com", "custom_domain": true }
+  ],
   "vars": {
     "SITE_NAME": "Marriage & Ministry Society",
-    "SITE_URL": "http://localhost:8787",
-    "DEV_MODE": "true",
-    "ADMIN_EMAILS": "",
+    "SITE_URL": "https://members.marriageandministrysociety.com",
+    "DEV_MODE": "false",
+    "ADMIN_EMAILS": "tbibbcodc@gmail.com",
     "EMAIL_FROM": "The Society <hello@example.com>",
     "BUNNY_LIBRARY_ID": "",
     "DAILY_DOMAIN": ""

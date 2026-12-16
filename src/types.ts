@@ -1,7 +1,6 @@
 export type Bindings = {
   DB: D1Database;
-  VAULT: R2Bucket;
-  ASSETS: Fetcher;
+  VAULT?: R2Bucket; // absent until R2 is enabled and the binding is uncommented
   SITE_NAME: string;
   SITE_URL: string;
   DEV_MODE?: string;

@@ -11,6 +11,7 @@ import { createMeetingToken, createRoom, dailyEnabled, recordingAccessLink, tran
 import { bunnyEmbedUrl, bunnyEnabled, bunnyFetchFromUrl } from './bunny';
 import { summarizeTranscript } from './ai';
 import { fmtBytes, fmtDate, randomToken, rolesInclude, slugify, todayIso } from './util';
+import { mountStatic } from './static';
 import { Layout } from './views/layout';
 import { JoinForm, Landing, LinkSent, LoginForm, Message } from './views/public';
 import { EventPage, Home, LevelPage, MePage, PostPage, SessionsPage, SpacePage, TrackPage, VaultPage } from './views/member';
@@ -18,6 +19,7 @@ import { AdminCouples, AdminEvents, AdminLevels, AdminOverview, AdminReplays, Ad
 
 type App = { Bindings: Bindings; Variables: Variables };
 const app = new Hono<App>();
+mountStatic(app);
 app.use('*', sessionMiddleware);
 
 // ---------- helpers ----------
@@ -340,6 +342,7 @@ app.get('/vault/:id/download', requireUser, async (c) => {
   const role = roleOf(c.get('viewer'));
   const r = await c.env.DB.prepare('SELECT * FROM resources WHERE id = ?').bind(c.req.param('id')).first<Resource>();
   if (!r || !rolesInclude(r.visible_roles, role)) return c.notFound();
+  if (!c.env.VAULT) return c.text('File storage is not enabled yet', 503);
   const obj = await c.env.VAULT.get(r.r2_key);
   if (!obj) return c.text('File missing from storage', 404);
   return new Response(obj.body, {
@@ -368,6 +371,7 @@ app.get('/admin', async (c) => {
 
 function integrationKeys(env: Bindings): Record<string, boolean> {
   return {
+    'R2 file storage (the Vault)': Boolean(env.VAULT),
     'Resend (email)': Boolean(env.RESEND_API_KEY),
     'Daily (live rooms)': dailyEnabled(env),
     'Bunny Stream (video)': bunnyEnabled(env),
@@ -507,6 +511,7 @@ app.post('/admin/vault', async (c) => {
   const v = c.get('viewer')!;
   const b = await c.req.parseBody({ all: true });
   const file = b['file'];
+  if (!c.env.VAULT) return c.redirect('/admin/vault?m=' + encodeURIComponent('File storage is off: enable R2 in Cloudflare, create the society-vault bucket, uncomment the binding in wrangler.jsonc and redeploy.'));
   if (!(file instanceof File) || !file.size) return c.redirect('/admin/vault?m=Choose+a+file');
   const key = `vault/${Date.now()}-${randomToken(4)}-${file.name.replace(/[^\w.\-]+/g, '_')}`;
   await c.env.VAULT.put(key, file.stream(), { httpMetadata: { contentType: file.type || 'application/octet-stream' } });
@@ -518,7 +523,7 @@ app.post('/admin/vault', async (c) => {
 app.post('/admin/vault/:id/delete', async (c) => {
   const r = await c.env.DB.prepare('SELECT * FROM resources WHERE id = ?').bind(c.req.param('id')).first<Resource>();
   if (r) {
-    await c.env.VAULT.delete(r.r2_key);
+    if (c.env.VAULT) await c.env.VAULT.delete(r.r2_key);
     await c.env.DB.prepare('DELETE FROM resources WHERE id = ?').bind(r.id).run();
   }
   return c.redirect('/admin/vault?m=Deleted');

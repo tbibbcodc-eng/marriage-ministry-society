@@ -17,3 +17,7 @@ BUNNY_API_KEY=
 
 # Anthropic (replay summaries and chapters). Optional.
 ANTHROPIC_API_KEY=
+
+# Local overrides so dev works on localhost with sign-in links shown on the page.
+SITE_URL=http://localhost:8787
+DEV_MODE=true
