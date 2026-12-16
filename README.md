@@ -13,7 +13,7 @@ Built from the plan in "How to build your own community platform" and the brand 
 - **Thrive Tracker**: one check-in per person per day, a 30-day round and a streak.
 - **Roles, not payments**: Founding couple, Early signup, Member. An admin grants them. No checkout, no Stripe.
 - **The Jethro Report**: anonymized counts for partner pastors, on screen and as CSV. No names ever leave the database.
-- **Weekly email digest** every Monday through Resend.
+- **Weekly email digest** every Monday.
 - **Sign-in by email link.** No passwords stored anywhere.
 - **Installable on a phone** (PWA manifest and service worker). Push notifications are not built yet.
 
@@ -27,7 +27,7 @@ Built from the plan in "How to build your own community platform" and the brand 
 | Files | Cloudflare R2 |
 | Live rooms | Daily |
 | Video | Bunny Stream |
-| Email | Resend |
+| Email | Cloudflare Email Sending (built in), or Resend |
 | Summaries | Anthropic API (optional) |
 
 The plan said Cloudflare Pages. Workers with static assets is the same thing with Cloudflare's current tooling, and D1 and R2 bind the same way.
@@ -53,7 +53,8 @@ Open http://localhost:8787, click **Join the Society**, and fill in the form. Wi
    ```
    Paste the database id into `wrangler.jsonc` under `database_id`.
 2. Set `SITE_URL` in `wrangler.jsonc` to your real domain and put your email in `ADMIN_EMAILS`.
-3. Add secrets. Every one is optional; a missing key turns that feature off.
+3. Email: in the Cloudflare dashboard go to Compute → Email Service → Email Sending → Onboard Domain and pick the domain in `EMAIL_FROM`. Cloudflare adds the DNS records. On the Workers Free plan mail only reaches verified addresses; the Workers Paid plan lifts that. Resend works instead if you set its key below and remove the `send_email` binding.
+4. Add secrets. Every one is optional; a missing key turns that feature off.
    ```bash
    npx wrangler secret put RESEND_API_KEY
    npx wrangler secret put DAILY_API_KEY
@@ -62,14 +63,14 @@ Open http://localhost:8787, click **Join the Society**, and fill in the form. Wi
    npx wrangler secret put ANTHROPIC_API_KEY
    ```
    Bunny's library id is not secret and goes in `wrangler.jsonc` as `BUNNY_LIBRARY_ID`.
-4. Migrate and seed the live database, then deploy:
+5. Migrate and seed the live database, then deploy:
    ```bash
    npm run db:migrate
    npm run db:seed
    npm run deploy
    ```
-5. Deploys from GitHub run through `.github/workflows/deploy.yml` on every push to `main`. It needs one repository secret, `CLOUDFLARE_API_TOKEN`, set under Settings → Secrets and variables → Actions. The token needs Workers Scripts Edit, D1 Edit, Workers R2 Storage Edit and DNS Edit.
-6. In the Daily dashboard, add a webhook pointing at `https://your-domain/webhooks/daily` for the events `recording.ready-to-download` and `transcript.ready-to-download`. Turn on cloud recording and transcription for the rooms the app creates (it already asks for cloud recording).
+6. Deploys from GitHub run through `.github/workflows/deploy.yml` on every push to `main`. It needs one repository secret, `CLOUDFLARE_API_TOKEN`, set under Settings → Secrets and variables → Actions. The token needs Workers Scripts Edit, D1 Edit, Workers R2 Storage Edit and DNS Edit.
+7. In the Daily dashboard, add a webhook pointing at `https://your-domain/webhooks/daily` for the events `recording.ready-to-download` and `transcript.ready-to-download`. Turn on cloud recording and transcription for the rooms the app creates (it already asks for cloud recording).
 
 ## Where things live
 

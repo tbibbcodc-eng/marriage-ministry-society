@@ -23,6 +23,8 @@
   // "r2_buckets": [
   //   { "binding": "VAULT", "bucket_name": "society-vault" }
   // ],
+  // Cloudflare Email Sending. Onboard marriageandministrysociety.com under Compute > Email Service > Email Sending.
+  "send_email": [{ "name": "EMAIL" }],
   "triggers": { "crons": ["0 14 * * 1"] },
   "workers_dev": true,
   "routes": [
@@ -33,7 +35,7 @@
     "SITE_URL": "https://members.marriageandministrysociety.com",
     "DEV_MODE": "false",
     "ADMIN_EMAILS": "tbibbcodc@gmail.com",
-    "EMAIL_FROM": "The Society <hello@example.com>",
+    "EMAIL_FROM": "The Society <hello@marriageandministrysociety.com>",
     "BUNNY_LIBRARY_ID": "",
     "DAILY_DOMAIN": ""
   }

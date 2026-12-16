@@ -89,10 +89,14 @@ export const LoginForm = ({ error, next }: { error?: string | null; next?: strin
   </section>
 );
 
-export const LinkSent = ({ email, devLink }: { email: string; devLink?: string | null }) => (
+export const LinkSent = ({ email, devLink, failed }: { email: string; devLink?: string | null; failed?: boolean }) => (
   <section class="narrow">
-    <h1>Check your email</h1>
-    <p>We sent a sign-in link to <strong>{email}</strong>. It works once and expires in 20 minutes.</p>
+    <h1>{failed ? 'We could not send the email' : 'Check your email'}</h1>
+    {failed ? (
+      <p class="error">The Society's email is not switched on yet, so no link went to {email}. Tell the Society and try again later.</p>
+    ) : (
+      <p>We sent a sign-in link to <strong>{email}</strong>. It works once and expires in 20 minutes.</p>
+    )}
     {devLink ? (
       <div class="card card-pad dev">
         <p><strong>Dev mode:</strong> no email key is set, so here is the link.</p>

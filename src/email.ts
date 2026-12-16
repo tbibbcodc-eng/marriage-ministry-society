@@ -1,8 +1,8 @@
 import type { Bindings } from './types';
 
 /**
- * Sends through Resend when RESEND_API_KEY is set.
- * Without it, the message is logged so local sign-in still works.
+ * Sends through Cloudflare Email Sending when the EMAIL binding exists, else Resend when RESEND_API_KEY is set.
+ * Without either, the message is logged so local sign-in still works. Never throws.
  */
 export async function sendEmail(
   env: Bindings,
@@ -10,18 +10,27 @@ export async function sendEmail(
   subject: string,
   html: string,
 ): Promise<{ sent: boolean; reason?: string }> {
+  const text = html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (env.EMAIL) {
+    try {
+      await env.EMAIL.send({ to, from: env.EMAIL_FROM, subject, html, text });
+      return { sent: true };
+    } catch (e: any) {
+      console.error('Cloudflare email error', e?.code || '', e?.message || e);
+      if (!env.RESEND_API_KEY) return { sent: false, reason: `cloudflare_${e?.code || 'error'}` };
+    }
+  }
   if (!env.RESEND_API_KEY) {
-    console.log(`[email not sent: no RESEND_API_KEY]\nTo: ${to}\nSubject: ${subject}\n${html.replace(/<[^>]+>/g, '')}`);
-    return { sent: false, reason: 'no_api_key' };
+    console.log(`[email not sent: no email provider]\nTo: ${to}\nSubject: ${subject}\n${text}`);
+    return { sent: false, reason: 'no_provider' };
   }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.EMAIL_FROM, to: [to], subject, html }),
+    body: JSON.stringify({ from: env.EMAIL_FROM, to: [to], subject, html, text }),
   });
   if (!res.ok) {
-    const text = await res.text();
-    console.error('Resend error', res.status, text);
+    console.error('Resend error', res.status, await res.text());
     return { sent: false, reason: `resend_${res.status}` };
   }
   return { sent: true };

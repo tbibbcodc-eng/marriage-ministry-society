@@ -112,13 +112,13 @@ app.post('/join', async (c) => {
 
   const linkA = await createMagicLink(c.env, email_a);
   const linkB = await createMagicLink(c.env, email_b);
-  await sendEmail(c.env, email_a, 'Welcome to the Society', magicLinkEmail(c.env, linkA));
+  const sentA = await sendEmail(c.env, email_a, 'Welcome to the Society', magicLinkEmail(c.env, linkA));
   await sendEmail(c.env, email_b, `${name_a} added you to the Society`, wrapEmail(c.env, `${name_a} signed you both up`,
     `<p>${name_a} joined the Marriage & Ministry Society as "${couple_name}" and added you as their spouse.</p>
      <p style="margin:24px 0"><a href="${linkB}" style="display:inline-block;background:#8CA3B0;color:#1A1A1A;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold">Sign in to the Society</a></p>
      <p style="font-size:13px;color:#6B7280">The Track only moves when you both finish each together step, so your sign-in matters.</p>`));
-  const dev = c.env.DEV_MODE === 'true' && !c.env.RESEND_API_KEY ? linkA : null;
-  return page(c, { title: 'Check your email' }, <LinkSent email={email_a} devLink={dev} />);
+  const dev = c.env.DEV_MODE === 'true' && !sentA.sent ? linkA : null;
+  return page(c, { title: 'Check your email' }, <LinkSent email={email_a} devLink={dev} failed={!sentA.sent && !dev} />);
 });
 
 app.get('/login', (c) => page(c, { title: 'Sign in' }, <LoginForm next={c.req.query('next')} />));
@@ -129,12 +129,14 @@ app.post('/login', async (c) => {
   const user = await c.env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first<User>();
   // Same answer whether or not the email exists, so the form cannot be used to probe for members.
   let dev: string | null = null;
+  let failed = false;
   if (user) {
     const link = await createMagicLink(c.env, email);
-    await sendEmail(c.env, email, 'Your sign-in link', magicLinkEmail(c.env, link));
-    if (c.env.DEV_MODE === 'true' && !c.env.RESEND_API_KEY) dev = link;
+    const r = await sendEmail(c.env, email, 'Your sign-in link', magicLinkEmail(c.env, link));
+    if (c.env.DEV_MODE === 'true' && !r.sent) dev = link;
+    else if (!r.sent) failed = true;
   }
-  return page(c, { title: 'Check your email' }, <LinkSent email={email} devLink={dev} />);
+  return page(c, { title: 'Check your email' }, <LinkSent email={email} devLink={dev} failed={failed} />);
 });
 
 app.get('/auth/:token', async (c) => {
@@ -372,7 +374,7 @@ app.get('/admin', async (c) => {
 function integrationKeys(env: Bindings): Record<string, boolean> {
   return {
     'R2 file storage (the Vault)': Boolean(env.VAULT),
-    'Resend (email)': Boolean(env.RESEND_API_KEY),
+    'Email (Cloudflare Email Sending or Resend)': Boolean(env.EMAIL || env.RESEND_API_KEY),
     'Daily (live rooms)': dailyEnabled(env),
     'Bunny Stream (video)': bunnyEnabled(env),
     'Anthropic (replay summaries)': Boolean(env.ANTHROPIC_API_KEY),
