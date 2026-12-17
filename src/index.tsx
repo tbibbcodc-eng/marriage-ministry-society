@@ -381,6 +381,13 @@ function integrationKeys(env: Bindings): Record<string, boolean> {
   };
 }
 
+app.post('/admin/test-email', async (c) => {
+  const v = c.get('viewer')!;
+  const r = await sendEmail(c.env, v.user.email, 'Test from the Society', wrapEmail(c.env, 'Email works', `<p>This is a test sent to ${v.user.email} from the admin panel.</p>`));
+  const msg = r.sent ? `Test email sent to ${v.user.email}` : `Email failed: ${r.reason}`;
+  return c.redirect('/admin?m=' + encodeURIComponent(msg));
+});
+
 app.post('/admin/launch', async (c) => {
   await c.env.DB.prepare("UPDATE settings SET value = CASE value WHEN '1' THEN '0' ELSE '1' END WHERE key = 'launched'").run();
   return c.redirect('/admin?m=Saved');

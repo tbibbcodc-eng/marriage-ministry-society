@@ -40,6 +40,7 @@ export const AdminOverview = (p: {
         <ul class="plain">
           {Object.entries(p.keys).map(([k, on]) => <li><span class={on ? 'dot on' : 'dot'}></span> {k}: {on ? 'configured' : 'not set'}</li>)}
         </ul>
+        <form method="post" action="/admin/test-email"><button class="btn btn-secondary btn-sm">Send me a test email</button></form>
         {p.pendingReplays ? <p><a href="/admin/replays">{p.pendingReplays} replays need attention</a></p> : null}
       </div>
     </div>

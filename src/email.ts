@@ -16,8 +16,9 @@ export async function sendEmail(
       await env.EMAIL.send({ to, from: env.EMAIL_FROM, subject, html, text });
       return { sent: true };
     } catch (e: any) {
-      console.error('Cloudflare email error', e?.code || '', e?.message || e);
-      if (!env.RESEND_API_KEY) return { sent: false, reason: `cloudflare_${e?.code || 'error'}` };
+      const detail = `${e?.code || e?.name || 'error'}: ${e?.message || String(e)}`;
+      console.error('Cloudflare email error', detail);
+      if (!env.RESEND_API_KEY) return { sent: false, reason: `cloudflare ${detail}`.slice(0, 300) };
     }
   }
   if (!env.RESEND_API_KEY) {
