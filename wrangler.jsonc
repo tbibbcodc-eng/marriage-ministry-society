@@ -18,11 +18,9 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Enable R2 in the Cloudflare dashboard, create the bucket, then uncomment this binding and redeploy:
-  //   npx wrangler r2 bucket create society-vault
-  // "r2_buckets": [
-  //   { "binding": "VAULT", "bucket_name": "society-vault" }
-  // ],
+  "r2_buckets": [
+    { "binding": "VAULT", "bucket_name": "society-vault" }
+  ],
   // Cloudflare Email Sending. Onboard marriageandministrysociety.com under Compute > Email Service > Email Sending.
   "send_email": [{ "name": "EMAIL" }],
   "triggers": { "crons": ["0 14 * * 1"] },
