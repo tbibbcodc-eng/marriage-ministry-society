@@ -69,7 +69,7 @@ Open http://localhost:8787, click **Join the Society**, and fill in the form. Wi
    npm run db:seed
    npm run deploy
    ```
-6. Deploys from GitHub run through `.github/workflows/deploy.yml` on every push to `main`. It needs one repository secret, `CLOUDFLARE_API_TOKEN`, set under Settings → Secrets and variables → Actions. The token needs Workers Scripts Edit, D1 Edit, Workers R2 Storage Edit and DNS Edit.
+6. Deploys from GitHub run through `.github/workflows/deploy.yml`, by hand from the Actions tab until the secret exists. It needs one repository secret, `CLOUDFLARE_API_TOKEN`, set under Settings → Secrets and variables → Actions. The token needs Workers Scripts Edit, D1 Edit, Workers R2 Storage Edit and DNS Edit.
 7. In the Daily dashboard, add a webhook pointing at `https://your-domain/webhooks/daily` for the events `recording.ready-to-download` and `transcript.ready-to-download`. Turn on cloud recording and transcription for the rooms the app creates (it already asks for cloud recording).
 
 ## Where things live
